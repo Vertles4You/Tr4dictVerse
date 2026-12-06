@@ -17,11 +17,11 @@ end
 
 -- Warna Tema
 local Theme = {
-    Background = Color3.fromRGB(15, 20, 30), -- Biru sangat gelap (hampir hitam)
-    Sidebar = Color3.fromRGB(10, 15, 25),     -- Biru lebih gelap buat menu kiri
-    Accent = Color3.fromRGB(0, 150, 255),     -- Biru Nyala
-    Text = Color3.fromRGB(255, 255, 255),     -- Putih
-    TextDim = Color3.fromRGB(150, 150, 160)   -- Abu-abu terang
+    Background = Color3.fromRGB(15, 20, 30),
+    Sidebar = Color3.fromRGB(10, 15, 25),
+    Accent = Color3.fromRGB(0, 150, 255),
+    Text = Color3.fromRGB(255, 255, 255),
+    TextDim = Color3.fromRGB(150, 150, 160)
 }
 
 -- 1. SCREEN GUI UTAMA
@@ -30,7 +30,7 @@ ScreenGui.Name = "Tr4dictVerse_UI"
 ScreenGui.Parent = game.CoreGui
 ScreenGui.ResetOnSpawn = false
 
--- 2. MAIN FRAME (Ukuran lebih lebar buat 2 kolom)
+-- 2. MAIN FRAME
 local MainFrame = Instance.new("Frame")
 MainFrame.Name = "MainFrame"
 MainFrame.Size = UDim2.new(0, 500, 0, 320)
@@ -72,7 +72,7 @@ Title.Font = Enum.Font.GothamBlack
 Title.TextSize = 20
 Title.Parent = Sidebar
 
--- Contoh Tombol Sidebar (Main, Automation)
+-- Fungsi Tombol Sidebar
 local function createSidebarBtn(text, yPos)
     local btn = Instance.new("TextButton")
     btn.Size = UDim2.new(0.9, 0, 0, 35)
@@ -102,7 +102,7 @@ ContentFrame.Position = UDim2.new(0, 140, 0, 0)
 ContentFrame.BackgroundTransparency = 1
 ContentFrame.Parent = MainFrame
 
--- Header Content (Judul & Close)
+-- Header Content
 local ContentTitle = Instance.new("TextLabel")
 ContentTitle.Size = UDim2.new(1, -40, 0, 40)
 ContentTitle.Position = UDim2.new(0, 20, 0, 10)
@@ -127,7 +127,11 @@ local CloseCorner = Instance.new("UICorner")
 CloseCorner.CornerRadius = UDim.new(0, 4)
 CloseCorner.Parent = CloseBtn
 
--- Fungsi Bikin Toggle/Button Fitur (Gaya LynX)
+-- ==========================================
+-- FUNGSI UI (DIPINDAH KE ATAS BIAR GAK ERROR)
+-- ==========================================
+
+-- Fungsi Bikin Toggle
 local function createFeatureToggle(text, yPos)
     local frame = Instance.new("Frame")
     frame.Size = UDim2.new(0.9, 0, 0, 35)
@@ -159,17 +163,10 @@ local function createFeatureToggle(text, yPos)
     bCorner.CornerRadius = UDim.new(0, 10)
     bCorner.Parent = btn
     
-    return btn, lbl
+    return btn
 end
 
--- Bikin Fitur Toggle
-local ToggleInstantFish = createFeatureToggle("Instant Fishing", 60)
-local ToggleSkipRarity = createFeatureToggle("Skip Rarity", 105)
-local ToggleAutoSell = createFeatureToggle("Auto Sell", 150)
-local ToggleEquipRod = createFeatureToggle("Auto Equip Rod", 195) setupToggle(ToggleEquipRod)
-local ToggleBlatant = createFeatureToggle("Blatant Mode (2x Notif)", 240) setupToggle(ToggleBlatant)
-
--- Logic Toggle
+-- Logic Toggle Visual (Warna)
 local function setupToggle(toggleBtn)
     local state = false
     toggleBtn.MouseButton1Click:Connect(function()
@@ -181,16 +178,29 @@ local function setupToggle(toggleBtn)
         end
     end)
 end
+
+-- Bikin Fitur Toggle (Udah Dirapihin)
+local ToggleInstantFish = createFeatureToggle("Instant Fishing", 60)
 setupToggle(ToggleInstantFish)
+
+local ToggleSkipRarity = createFeatureToggle("Skip Rarity", 105)
 setupToggle(ToggleSkipRarity)
+
+local ToggleAutoSell = createFeatureToggle("Auto Sell", 150)
 setupToggle(ToggleAutoSell)
 
+local ToggleEquipRod = createFeatureToggle("Auto Equip Rod", 195) 
+setupToggle(ToggleEquipRod)
+
+local ToggleBlatant = createFeatureToggle("Blatant Mode (2x Notif)", 240) 
+setupToggle(ToggleBlatant)
+
 -- 5. TOMBOL BUKA MENU (PAKAI GAMBAR LOGO)
-local OpenBtn = Instance.new("ImageButton") -- Pakai ImageButton, bukan TextButton
+local OpenBtn = Instance.new("ImageButton")
 OpenBtn.Size = UDim2.new(0, 60, 0, 60)
 OpenBtn.Position = UDim2.new(0, 20, 0.5, -30) 
 OpenBtn.BackgroundColor3 = Theme.Background
-OpenBtn.Image = LOGO_URL -- Masukin link foto di sini
+OpenBtn.Image = LOGO_URL 
 OpenBtn.ScaleType = Enum.ScaleType.Fit
 OpenBtn.Parent = ScreenGui
 OpenBtn.Draggable = true
@@ -225,8 +235,12 @@ CloseBtn.MouseButton1Click:Connect(function()
     MainFrame.Visible = false
 end)
 
+-- ==========================================
+-- LOGIKA FITUR (AUTO EQUIP & BLATANT)
+-- ==========================================
+
+-- Auto Equip Rod
 local autoEquipRodActive = false
-local player = game.Players.LocalPlayer
 
 ToggleEquipRod.MouseButton1Click:Connect(function()
     autoEquipRodActive = not autoEquipRodActive
@@ -245,17 +259,16 @@ ToggleEquipRod.MouseButton1Click:Connect(function()
                         end
                     end
                 end
-                
                 task.wait(1)
             end
         end)
     end
 end)
 
+-- Blatant Mode (Fast Fishing)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local net = ReplicatedStorage:WaitForChild("Packages"):WaitForChild("_Index"):WaitForChild("sleitnick_net@0.2.0").net
 
--- Ambil remote yang dibutuhin
 local equipRemote = net:WaitForChild("RE/EquipToolFromHotbar")
 local chargeRemote = net:WaitForChild("RF/ChargeFishingRod")
 local startRemote = net:WaitForChild("RF/RequestFishingMinigameStarted")
@@ -271,11 +284,8 @@ ToggleBlatant.MouseButton1Click:Connect(function()
             while blatantActive do
                 pcall(function()
                     equipRemote:FireServer()
-                    
                     chargeRemote:InvokeServer(1)
-                    
                     startRemote:InvokeServer(1, 1)
-                    
                     completeRemote:FireServer()
                     task.wait(0.05)
                     completeRemote:FireServer()
