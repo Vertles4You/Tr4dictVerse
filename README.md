@@ -166,6 +166,8 @@ end
 local ToggleInstantFish = createFeatureToggle("Instant Fishing", 60)
 local ToggleSkipRarity = createFeatureToggle("Skip Rarity", 105)
 local ToggleAutoSell = createFeatureToggle("Auto Sell", 150)
+local ToggleEquipRod = createFeatureToggle("Auto Equip Rod", 195) setupToggle(ToggleEquipRod)
+local ToggleBlatant = createFeatureToggle("Blatant Mode (2x Notif)", 240) setupToggle(ToggleBlatant)
 
 -- Logic Toggle
 local function setupToggle(toggleBtn)
@@ -221,4 +223,65 @@ end)
 CloseBtn.MouseButton1Click:Connect(function()
     isOpen = false
     MainFrame.Visible = false
+end)
+
+local autoEquipRodActive = false
+local player = game.Players.LocalPlayer
+
+ToggleEquipRod.MouseButton1Click:Connect(function()
+    autoEquipRodActive = not autoEquipRodActive
+    
+    if autoEquipRodActive then
+        task.spawn(function()
+            while autoEquipRodActive do
+                local backpack = player:FindFirstChild("Backpack")
+                local char = player.Character
+                
+                if backpack and char then
+                    for _, tool in pairs(backpack:GetChildren()) do
+                        if tool:IsA("Tool") and (string.find(tool.Name, "Rod") or string.find(tool.Name, "Batang")) then
+                            tool.Parent = char
+                            break
+                        end
+                    end
+                end
+                
+                task.wait(1)
+            end
+        end)
+    end
+end)
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local net = ReplicatedStorage:WaitForChild("Packages"):WaitForChild("_Index"):WaitForChild("sleitnick_net@0.2.0").net
+
+-- Ambil remote yang dibutuhin
+local equipRemote = net:WaitForChild("RE/EquipToolFromHotbar")
+local chargeRemote = net:WaitForChild("RF/ChargeFishingRod")
+local startRemote = net:WaitForChild("RF/RequestFishingMinigameStarted")
+local completeRemote = net:WaitForChild("RE/FishingCompleted")
+
+local blatantActive = false
+
+ToggleBlatant.MouseButton1Click:Connect(function()
+    blatantActive = not blatantActive
+    
+    if blatantActive then
+        task.spawn(function()
+            while blatantActive do
+                pcall(function()
+                    equipRemote:FireServer()
+                    
+                    chargeRemote:InvokeServer(1)
+                    
+                    startRemote:InvokeServer(1, 1)
+                    
+                    completeRemote:FireServer()
+                    task.wait(0.05)
+                    completeRemote:FireServer()
+                end)
+                task.wait(0.1)
+            end
+        end)
+    end
 end)
